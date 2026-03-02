@@ -1,0 +1,28 @@
+# Build artefacts (the Dockerfile rebuilds these inside the container)
+dist/
+.astro/
+
+# Dependencies (the Dockerfile runs npm ci)
+node_modules/
+
+# Dev / editor files
+.env
+.env.*
+.vscode/
+.cursor/
+*.log
+
+# Docker orchestration files (not needed inside the image itself)
+docker-compose*.yml
+
+# Project docs
+*.md
+strangemode_dev_plan_v4.md
+
+# Git
+.git/
+.gitignore
+
+# Pi deploy artefacts
+deploy.sh
+nginx.conf

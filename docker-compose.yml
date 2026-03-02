@@ -1,0 +1,33 @@
+##
+## strangemode.dev — Docker Compose
+##
+## Local dev:  docker compose up
+## Production: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+##
+
+services:
+  strangemode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Build for the Pi's ARM64 architecture when targeting production.
+      # For local x86 development, comment the platform line out.
+      # platform: linux/arm64
+    image: strangemode-dev:latest
+    container_name: strangemode
+    restart: unless-stopped
+    ports:
+      - "8080:80"   # Access locally at http://localhost:8080
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  ## Optional: Watchtower auto-updates the container whenever a new image is pushed
+  # watchtower:
+  #   image: containrrr/watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   command: strangemode --interval 300

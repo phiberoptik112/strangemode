@@ -1,0 +1,98 @@
+---
+import { ViewTransitions } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'strangemode.dev',
+  description = 'A dark, terminal-aesthetic personal hub by a developer, audio nerd, and creative technologist.',
+  section = '/',
+  ogImage = '/images/og-default.webp',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content={canonicalURL} />
+    <meta property="og:title"       content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image"       content={new URL(ogImage, Astro.site)} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image"       content={new URL(ogImage, Astro.site)} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- RSS -->
+    <link rel="alternate" type="application/rss+xml" title="strangemode.dev" href="/rss.xml" />
+
+    <ViewTransitions />
+  </head>
+
+  <body data-section={section}>
+
+    <!-- Layer 0: Midjourney background image (persisted across navigations) -->
+    <div id="spatial-background-container" transition:persist>
+      <img
+        id="section-bg-img"
+        src={`/images/sections/${section === '/' ? 'home' : section.replace(/\//g, '')}.webp`}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+      />
+    </div>
+
+    <!-- Layer 2: OGL strange attractor canvas (persisted) -->
+    <canvas id="attractor-canvas" transition:persist aria-hidden="true"></canvas>
+
+    <!-- Layer 10: Navigation -->
+    <Nav currentSection={section} />
+
+    <!-- Layer 10: Page content (swapped by ViewTransitions) -->
+    <main id="content-layer">
+      <slot />
+    </main>
+
+    <!-- Initialise attractor and transitions on every page load -->
+    <script>
+      import { initAttractor, destroyAttractor } from '../scripts/attractor.js';
+      import { initTransitions } from '../scripts/transitions.js';
+
+      initTransitions();
+
+      document.addEventListener('astro:page-load', () => {
+        destroyAttractor();
+        initAttractor();
+      });
+
+      document.addEventListener('astro:before-preparation', () => {
+        destroyAttractor();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+##
+## Production overrides — used on the Pi
+## Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+##
+## When running behind the Pi's Nginx reverse proxy, the container does NOT
+## need to expose port 80 externally — only the Pi's Nginx needs to reach it
+## via the internal Docker network.
+##
+
+services:
+  strangemode:
+    build:
+      platform: linux/arm64
+    ports:
+      - "127.0.0.1:8080:80"   # Bind to loopback only; Pi Nginx proxies to this
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

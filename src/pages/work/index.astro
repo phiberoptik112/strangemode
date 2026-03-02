@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TuiBox from '../../components/TuiBox.astro';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('work').catch(() => []);
+posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title="work — strangemode.dev"
+  description="Selected projects and case studies."
+  section="/work/"
+>
+  <section class="section-page">
+    <div class="section-inner">
+      <TuiBox title="work">
+        <div class="section-header">
+          <p class="section-desc">selected projects · case studies</p>
+        </div>
+        {posts.length === 0 ? (
+          <p class="empty-state text-muted">no projects yet — check back soon</p>
+        ) : (
+          <ul class="post-list" role="list">
+            {posts.map((post) => (
+              <li class="post-item">
+                <a href={`/work/${post.slug}/`} class="post-link">
+                  <span class="post-date text-muted">
+                    {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                  </span>
+                  <span class="post-title">{post.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </TuiBox>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @import '../../styles/section.css';
+</style>

@@ -1,0 +1,72 @@
+/* Shared styles for all section index pages */
+
+.section-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: calc(var(--space-16) + 60px) var(--space-6) var(--space-16);
+}
+
+.section-inner {
+  width: 100%;
+  max-width: 680px;
+}
+
+.section-header {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-bg-elevated);
+}
+
+.section-desc {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+.empty-state {
+  font-size: 0.82rem;
+  padding: var(--space-4) 0;
+}
+
+.post-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.post-item {}
+
+.post-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background var(--duration-fast);
+}
+
+.post-link:hover {
+  background: var(--color-bg-elevated);
+  text-decoration: none;
+}
+
+.post-date {
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+
+.post-title {
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
+}
+
+.post-link:hover .post-title {
+  color: var(--color-cyan);
+}

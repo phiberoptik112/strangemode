@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TuiBox from '../components/TuiBox.astro';
+---
+
+<BaseLayout
+  title="strangemode.dev"
+  description="A dark, terminal-aesthetic personal hub by a developer, audio nerd, and creative technologist."
+  section="/"
+>
+  <section class="splash">
+    <div class="splash-inner">
+      <TuiBox class="splash-card">
+        <div class="splash-content">
+          <div class="splash-prompt">
+            <span class="p-tilde">~</span>
+            <span class="p-arrow">›</span>
+            <span class="p-name">strangemode</span>
+            <span class="p-cursor">█</span>
+          </div>
+          <p class="splash-tagline">developer · audio nerd · creative technologist</p>
+          <nav class="splash-nav" aria-label="Section links">
+            <a href="/dev/"   class="splash-link"><span class="sl-glyph"></span> dev</a>
+            <a href="/work/"  class="splash-link"><span class="sl-glyph"></span> work</a>
+            <a href="/blog/"  class="splash-link"><span class="sl-glyph"></span> blog</a>
+            <a href="/audio/" class="splash-link"><span class="sl-glyph"></span> audio</a>
+            <a href="/misc/"  class="splash-link"><span class="sl-glyph">󰓔</span> misc</a>
+          </nav>
+        </div>
+      </TuiBox>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initParallax, destroyParallax } from '../scripts/parallax.js';
+
+  document.addEventListener('astro:page-load', () => {
+    destroyParallax();
+    initParallax();
+  });
+</script>
+
+<style>
+  .splash {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .splash-inner {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .splash-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .splash-prompt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .p-tilde  { color: var(--color-green);  }
+  .p-arrow  { color: var(--color-purple); }
+  .p-name   { color: var(--color-text-primary); letter-spacing: -0.02em; }
+  .p-cursor {
+    color: var(--color-cyan);
+    animation: blink 1.2s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  .splash-tagline {
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+  }
+
+  .splash-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .splash-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-bg-elevated);
+    border-radius: 4px;
+    text-decoration: none;
+    transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
+  }
+
+  .splash-link:hover {
+    color: var(--color-cyan);
+    border-color: var(--color-cyan);
+    background: rgba(137, 220, 235, 0.06);
+    text-decoration: none;
+  }
+
+  .sl-glyph {
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+</style>

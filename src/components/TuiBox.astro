@@ -1,0 +1,75 @@
+---
+/**
+ * TuiBox — terminal UI rounded-corner border box
+ * Uses Unicode box-drawing characters: ╭─╮ / ╰─╯
+ */
+interface Props {
+  title?: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<div class={`tui-box${className ? ` ${className}` : ''}`}>
+  {title && (
+    <div class="tui-box-header">
+      <span class="tui-corner-tl">╭</span>
+      <span class="tui-title">─ {title} </span>
+      <span class="tui-border-right">─╮</span>
+    </div>
+  )}
+  {!title && <div class="tui-border-top"><span>╭</span><span class="tui-line">─</span><span>╮</span></div>}
+  <div class="tui-box-body">
+    <slot />
+  </div>
+  <div class="tui-border-bottom"><span>╰</span><span class="tui-line">─</span><span>╯</span></div>
+</div>
+
+<style>
+  .tui-box {
+    border: 1px solid var(--color-bg-elevated);
+    border-radius: 6px;
+    background: var(--color-bg-overlay);
+    backdrop-filter: blur(12px);
+    padding: var(--space-6);
+    position: relative;
+  }
+
+  .tui-box-header,
+  .tui-border-top,
+  .tui-border-bottom {
+    display: flex;
+    align-items: center;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+    margin-bottom: var(--space-2);
+  }
+
+  .tui-box-header {
+    color: var(--color-text-secondary);
+  }
+
+  .tui-border-bottom {
+    margin-top: var(--space-2);
+    margin-bottom: 0;
+  }
+
+  .tui-title {
+    color: var(--color-cyan);
+    font-size: 0.75rem;
+  }
+
+  .tui-line {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    letter-spacing: -0.1em;
+    opacity: 0.4;
+  }
+
+  .tui-box-body {
+    color: var(--color-text-primary);
+  }
+</style>

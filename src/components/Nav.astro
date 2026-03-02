@@ -1,0 +1,302 @@
+---
+interface Props {
+  currentSection?: string;
+}
+
+const { currentSection = '/' } = Astro.props;
+
+const NAV_ITEMS = [
+  { label: 'dev',   href: '/dev/'   },
+  { label: 'work',  href: '/work/'  },
+  { label: 'blog',  href: '/blog/'  },
+  { label: 'audio', href: '/audio/' },
+  { label: 'misc',  href: '/misc/'  },
+];
+---
+
+<nav id="site-nav" aria-label="Site navigation">
+  <!-- Desktop: terminal prompt bar -->
+  <div class="nav-desktop">
+    <a href="/" class="nav-prompt" aria-label="Home">
+      <span class="nav-tilde">~</span>
+      <span class="nav-arrow">›</span>
+      <span class="nav-domain">strangemode.dev</span>
+    </a>
+    <ul class="nav-links" role="list">
+      {NAV_ITEMS.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            class={`nav-link${currentSection === href ? ' is-active' : ''}`}
+            data-section={href}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Mobile: hamburger toggle -->
+  <button
+    id="nav-mobile-toggle"
+    class="nav-mobile-toggle"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="nav-mobile-overlay"
+  >
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+  </button>
+
+  <!-- Mobile: fzf-style full-screen overlay (tap-to-select, no keyboard input) -->
+  <div id="nav-mobile-overlay" class="nav-mobile-overlay" role="dialog" aria-modal="true" aria-label="Navigation" hidden>
+    <div class="fzf-header">
+      <span class="fzf-prompt">❯ </span>
+      <span class="fzf-query">navigate</span>
+      <button
+        id="nav-mobile-close"
+        class="fzf-close"
+        aria-label="Close navigation"
+      >✕</button>
+    </div>
+    <ul class="fzf-list" role="list">
+      <li>
+        <a href="/" class={`fzf-item${currentSection === '/' ? ' is-active' : ''}`} data-section="/">
+          <span class="fzf-glyph">~/</span>
+          <span class="fzf-label">home</span>
+        </a>
+      </li>
+      {NAV_ITEMS.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            class={`fzf-item${currentSection === href ? ' is-active' : ''}`}
+            data-section={href}
+          >
+            <span class="fzf-glyph">~{href}</span>
+            <span class="fzf-label">{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  import { initNavParallax } from '../scripts/transitions.js';
+
+  function setupNav() {
+    const toggle  = document.getElementById('nav-mobile-toggle');
+    const overlay = document.getElementById('nav-mobile-overlay');
+    const close   = document.getElementById('nav-mobile-close');
+    const parallax = initNavParallax();
+
+    function openOverlay() {
+      overlay?.removeAttribute('hidden');
+      toggle?.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOverlay() {
+      overlay?.setAttribute('hidden', '');
+      toggle?.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    toggle?.addEventListener('click', openOverlay);
+    close?.addEventListener('click',  closeOverlay);
+
+    // Close on any fzf-item tap
+    overlay?.querySelectorAll('.fzf-item').forEach(item => {
+      item.addEventListener('click', closeOverlay);
+    });
+
+    // Close on backdrop click (outside the fzf list)
+    overlay?.addEventListener('click', (e) => {
+      if (e.target === overlay) closeOverlay();
+    });
+
+    // Desktop nav hover parallax
+    const navLinks = document.querySelectorAll('.nav-link[data-section]');
+    navLinks.forEach(link => {
+      const section = link.getAttribute('data-section') ?? '/';
+      link.addEventListener('mouseenter', () => parallax?.onEnter(section));
+      link.addEventListener('mouseleave', () => parallax?.onLeave());
+    });
+  }
+
+  setupNav();
+  document.addEventListener('astro:page-load', setupNav);
+</script>
+
+<style>
+  /* ── Desktop nav ─────────────────────────────────────────────────────── */
+  #site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: var(--space-3) var(--space-6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(13, 13, 15, 0.85) 0%, transparent 100%);
+    backdrop-filter: blur(0px);
+  }
+
+  .nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+  }
+
+  .nav-prompt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .nav-tilde  { color: var(--color-green);  font-size: 0.9rem; }
+  .nav-arrow  { color: var(--color-purple); font-size: 1rem;   }
+  .nav-domain { color: var(--color-cyan);   font-size: 0.85rem; letter-spacing: 0.02em; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    list-style: none;
+  }
+
+  .nav-link {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    padding: var(--space-1) var(--space-2);
+    border-radius: 3px;
+    transition: color var(--duration-fast), background var(--duration-fast);
+  }
+
+  .nav-link:hover {
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .nav-link.is-active {
+    color: var(--color-cyan);
+  }
+
+  /* ── Mobile toggle ───────────────────────────────────────────────────── */
+  .nav-mobile-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-2);
+    z-index: 30;
+  }
+
+  .hamburger-line {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--color-text-secondary);
+    border-radius: 1px;
+    transition: transform var(--duration-fast), opacity var(--duration-fast);
+  }
+
+  /* ── Mobile overlay (fzf-style) ──────────────────────────────────────── */
+  .nav-mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(13, 13, 15, 0.96);
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-mobile-overlay[hidden] {
+    display: none;
+  }
+
+  .fzf-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-bg-elevated);
+    margin-bottom: var(--space-4);
+  }
+
+  .fzf-prompt { color: var(--color-green);  font-size: 1rem; }
+  .fzf-query  { color: var(--color-text-secondary); font-size: 0.9rem; flex: 1; }
+
+  .fzf-close {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: var(--space-1);
+    line-height: 1;
+    transition: color var(--duration-fast);
+  }
+
+  .fzf-close:hover { color: var(--color-text-primary); }
+
+  .fzf-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    overflow-y: auto;
+  }
+
+  .fzf-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background var(--duration-fast), color var(--duration-fast);
+  }
+
+  .fzf-item:hover,
+  .fzf-item:focus {
+    background: var(--color-bg-elevated);
+    text-decoration: none;
+  }
+
+  .fzf-item.is-active { background: var(--color-bg-elevated); }
+  .fzf-item.is-active .fzf-glyph { color: var(--color-cyan); }
+
+  .fzf-glyph {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    width: 5rem;
+    flex-shrink: 0;
+  }
+
+  .fzf-label {
+    color: var(--color-text-primary);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Responsive ──────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .nav-desktop    { display: none; }
+    .nav-mobile-toggle { display: flex; }
+  }
+</style>
