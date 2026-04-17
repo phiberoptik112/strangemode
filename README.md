@@ -33,9 +33,13 @@ strangemodeDev_site/
 │       │   ├── audio.webp      #   /audio/
 │       │   ├── blog.webp       #   /blog/
 │       │   ├── work.webp       #   /work/
-│       │   └── misc.webp       #   /misc/
+│       │   ├── misc.webp       #   /misc/
+│       │   └── sim.webp        #   /sim/ (AcousticSim hub)
 │       ├── noise.png           # CSS noise overlay texture
 │       └── og-default.webp     # Default Open Graph image
+├── scripts/
+│   ├── deploy-acoustic-sim.sh  # Pi: clone/build acoustic_sim, publish under /acoustic_sim/
+│   └── acoustic_sim_patch/     # Vite base path + preset stubs (see AcousticSim section)
 ├── src/
 │   ├── components/
 │   │   ├── Nav.astro           # Terminal prompt nav (desktop) + fzf overlay (mobile)
@@ -54,6 +58,7 @@ strangemodeDev_site/
 │   │   ├── blog/               # /blog/ index + [slug]
 │   │   ├── work/               # /work/ index + [slug]
 │   │   ├── audio/              # /audio/ index
+│   │   ├── sim/                # /sim/ — hub page linking to /acoustic_sim/
 │   │   ├── misc/               # /misc/ index
 │   │   └── rss.xml.js          # RSS feed (blog + dev)
 │   ├── scripts/
@@ -118,7 +123,7 @@ Copy your Midjourney `.webp` files into `public/images/sections/` using these ex
 
 ```
 public/images/sections/
-  home.webp   audio.webp
+  home.webp   audio.webp   sim.webp
   dev.webp    blog.webp
   work.webp   misc.webp
 ```
@@ -147,15 +152,62 @@ Builds the Astro project and rsyncs `dist/` to `/var/www/strangemode/` on the Pi
 
 Builds a `linux/arm64` image via `docker buildx`, tarballs it, `scp`s it to the Pi, loads it, and restarts the container with `docker compose`. Switch the Pi Nginx config from Mode A to Mode B (see comments in `nginx.conf`) to proxy through to the container.
 
-### AcousticSim (`/acoustic_sim/`)
+### AcousticSim (public demo, same domain)
 
-AcousticSim is a separate Vite app ([`phiberoptik112/acoustic_sim`](https://github.com/phiberoptik112/acoustic_sim)). It is **not** bundled into the Astro `dist/`. On the Pi:
+AcousticSim is a separate **Vite + Web Audio** app: [`phiberoptik112/acoustic_sim`](https://github.com/phiberoptik112/acoustic_sim). It is **not** copied into the Astro `dist/` bundle. The site exposes it as a **public** path (no login):
 
-1. Copy this repo (or at least `scripts/`) to the server if needed.
-2. Run `scripts/deploy-acoustic-sim.sh` — clones/updates the GitHub repo, applies the patch under `scripts/acoustic_sim_patch/` (build fixes + `base: '/acoustic_sim/'`), runs `npm ci && npm run build`, and rsyncs `dist/` to `/var/www/acoustic_sim_site/acoustic_sim/` by default.
-3. Ensure the **outer** Pi Nginx site includes the `location /acoustic_sim/` block from `nginx.conf` in this repo (second filesystem root). Reload Nginx.
+| URL | What it is |
+| :--- | :--- |
+| [`/sim/`](https://strangemode.dev/sim/) | Astro hub page — short intro and link to the app |
+| [`/acoustic_sim/`](https://strangemode.dev/acoustic_sim/) | Built AcousticSim static files (Vite `dist/`) |
 
-The Astro hub page at `/sim/` links visitors to the app.
+**Why two URLs:** `/sim/` is part of this repo (nav, section background, copy). `/acoustic_sim/` is served by Nginx from a **second directory** on the Pi so the Vite app can use `base: '/acoustic_sim/'` and deep links keep working (SPA fallback to `index.html`).
+
+#### Architecture on the Raspberry Pi
+
+```text
+Browser → Pi Nginx (one server_name, e.g. strangemode.dev)
+          ├── /  … /blog/ … /sim/     →  root /var/www/strangemode   (Astro dist from ./deploy.sh)
+          └── /acoustic_sim/          →  root /var/www/acoustic_sim_site
+                                         (files under …/acoustic_sim/ ← Vite dist)
+```
+
+If you use **Docker for Astro** (deploy Mode B), the **outer** Pi Nginx still terminates TLS and routes `/` to the container; add the same **`location /acoustic_sim/`** block there. The Docker image’s inner `docker/nginx.conf` does **not** serve AcousticSim — only the outer Pi config does.
+
+#### One-time Pi setup
+
+1. **Node.js 20+** and **git** on the Pi (for `npm ci` / `npm run build`).
+2. Merge the `location /acoustic_sim/` and `location = /acoustic_sim` redirect from this repo’s [`nginx.conf`](nginx.conf) into your live vhost (often `/etc/nginx/sites-available/strangemode`), then:
+
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+3. From a checkout of **this** repo on the Pi, run:
+
+   ```bash
+   ./scripts/deploy-acoustic-sim.sh
+   ```
+
+   By default the script:
+
+   - Clones or pulls [`acoustic_sim`](https://github.com/phiberoptik112/acoustic_sim) into `~/src/acoustic_sim` (override with `ACOUSTIC_SIM_REPO`).
+   - Copies `scripts/acoustic_sim_patch/` over the clone (Vite `base: '/acoustic_sim/'` and missing `src/presets/*.js` so the current upstream tree builds).
+   - Runs `npm ci && npm run build` and rsyncs `dist/` to `/var/www/acoustic_sim_site/acoustic_sim/` (override publish root with `ACOUSTIC_SIM_PUBLISH_ROOT`).
+
+   The script uses `sudo` for `mkdir`/`rsync` into `/var/www/…`; adjust users/paths if your Pi uses different permissions.
+
+#### Environment variables (deploy script)
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `ACOUSTIC_SIM_REPO` | `$HOME/src/acoustic_sim` | Clone path for the GitHub repo |
+| `ACOUSTIC_SIM_PUBLISH_ROOT` | `/var/www/acoustic_sim_site` | Parent of the `acoustic_sim/` directory Nginx serves |
+| `ACOUSTIC_SIM_REMOTE` | `https://github.com/phiberoptik112/acoustic_sim.git` | Git remote URL |
+
+#### Patch directory (`scripts/acoustic_sim_patch/`)
+
+Upstream AcousticSim currently imports `src/presets/` files that are not on `main`; the patch adds minimal **SyntheticSpeakers** and **LVTSpeakers** modules and a **vite.config.js** with `base: '/acoustic_sim/'` so asset URLs resolve under that path. When upstream adds real preset sources, you can stop overlaying those files in `deploy-acoustic-sim.sh` and keep only the Vite `base` change if still needed.
 
 #### Local Docker run
 
