@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TuiBox from '../../components/TuiBox.astro';
+---
+
+<BaseLayout
+  title="AcousticSim — strangemode.dev"
+  description="Browser-based binaural loudspeaker simulator with real FRD polar data. Public demo hosted on this site."
+  section="/sim/"
+>
+  <section class="section-page">
+    <div class="section-inner">
+      <TuiBox title="acousticsim">
+        <div class="section-header">
+          <p class="section-desc">binaural loudspeaker simulator · FRD polar data · Web Audio</p>
+        </div>
+        <div class="sim-intro">
+          <p>
+            AcousticSim runs as a full-page app at
+            <a class="inline-link" href="/acoustic_sim/">/acoustic_sim/</a>
+            (built from
+            <a
+              class="inline-link"
+              href="https://github.com/phiberoptik112/acoustic_sim"
+              rel="noopener noreferrer"
+              target="_blank"
+            >phiberoptik112/acoustic_sim</a>).
+          </p>
+          <p class="text-muted">
+            Use headphones. The sim uses the Web Audio API and loads sample FRDs from the same origin.
+          </p>
+          <p class="sim-actions">
+            <a class="sim-cta" href="/acoustic_sim/">Open AcousticSim →</a>
+          </p>
+        </div>
+      </TuiBox>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @import '../../styles/section.css';
+
+  .sim-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .inline-link {
+    color: var(--color-cyan);
+    text-decoration: none;
+  }
+
+  .inline-link:hover {
+    text-decoration: underline;
+  }
+
+  .sim-actions {
+    margin-top: var(--space-2);
+  }
+
+  .sim-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border-radius: 4px;
+    background: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--color-bg-elevated);
+    transition: border-color var(--duration-fast), color var(--duration-fast);
+  }
+
+  .sim-cta:hover {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+    text-decoration: none;
+  }
+</style>

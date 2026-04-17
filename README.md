@@ -147,6 +147,16 @@ Builds the Astro project and rsyncs `dist/` to `/var/www/strangemode/` on the Pi
 
 Builds a `linux/arm64` image via `docker buildx`, tarballs it, `scp`s it to the Pi, loads it, and restarts the container with `docker compose`. Switch the Pi Nginx config from Mode A to Mode B (see comments in `nginx.conf`) to proxy through to the container.
 
+### AcousticSim (`/acoustic_sim/`)
+
+AcousticSim is a separate Vite app ([`phiberoptik112/acoustic_sim`](https://github.com/phiberoptik112/acoustic_sim)). It is **not** bundled into the Astro `dist/`. On the Pi:
+
+1. Copy this repo (or at least `scripts/`) to the server if needed.
+2. Run `scripts/deploy-acoustic-sim.sh` — clones/updates the GitHub repo, applies the patch under `scripts/acoustic_sim_patch/` (build fixes + `base: '/acoustic_sim/'`), runs `npm ci && npm run build`, and rsyncs `dist/` to `/var/www/acoustic_sim_site/acoustic_sim/` by default.
+3. Ensure the **outer** Pi Nginx site includes the `location /acoustic_sim/` block from `nginx.conf` in this repo (second filesystem root). Reload Nginx.
+
+The Astro hub page at `/sim/` links visitors to the app.
+
 #### Local Docker run
 
 ```bash
