@@ -18,6 +18,7 @@ export const SECTION_MAP = {
   '/blog/':  { x:   0, y: -60, depth: 0.5, image: '/images/sections/blog.webp'  },
   '/work/':  { x:   0, y:  60, depth: 0.5, image: '/images/sections/work.webp'  },
   '/misc/':  { x:   0, y:   0, depth: 1.5, image: '/images/sections/misc.webp'  },
+  '/sim/':   { x: -45, y:  45, depth: 0.5, image: '/images/sections/sim.webp'   },
 };
 
 const DURATION_EXIT  = 0.35;
